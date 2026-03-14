@@ -68,6 +68,12 @@ INSTALLED_APPS = [
     "payroll",
     "widget_tweaks",
     "django_apscheduler",
+    # Feature modules – self-register URLs via AppConfig.ready()
+    # Note: geofencing + facedetection are added by horilla_api/__init__.py
+    "dynamic_fields",
+    "report",
+    "horilla_ldap",
+    "outlook_auth",
 ]
 APSCHEDULER_DATETIME_FORMAT = "N j, Y, f:s a"
 
@@ -114,9 +120,14 @@ WSGI_APPLICATION = "horilla.wsgi.application"
 # Database
 # https://docs.djangoproject.com/en/4.1/ref/settings/#databases
 
+_conn_max_age = int(env("DB_CONN_MAX_AGE", default="60"))
+
 if env("DATABASE_URL", default=None):
     DATABASES = {
-        "default": env.db(),
+        "default": {
+            **env.db(),
+            "CONN_MAX_AGE": _conn_max_age,
+        }
     }
 else:
     DATABASES = {
@@ -133,6 +144,7 @@ else:
             "PASSWORD": env("DB_PASSWORD", default=""),
             "HOST": env("DB_HOST", default=""),
             "PORT": env("DB_PORT", default=""),
+            "CONN_MAX_AGE": _conn_max_age,
         }
     }
 
@@ -230,14 +242,51 @@ USE_L10N = True
 
 USE_TZ = True
 
-# Production settings
+# Production security settings (only active when DEBUG=False)
+# SECURE_SSL_REDIRECT: set to False when a reverse proxy (nginx/traefik)
+# handles TLS termination – which is the standard production pattern.
+# Set to True only if Django itself is serving HTTPS directly.
 if not DEBUG:
     SECURE_BROWSER_XSS_FILTER = True
-    SECURE_SSL_REDIRECT = True
+    SECURE_SSL_REDIRECT = env.bool("SECURE_SSL_REDIRECT", default=False)
     SECURE_HSTS_SECONDS = 31536000
     SECURE_HSTS_INCLUDE_SUBDOMAINS = True
     SECURE_HSTS_PRELOAD = True
     SECURE_CONTENT_TYPE_NOSNIFF = True
-    SESSION_COOKIE_SECURE = True
-    CSRF_COOKIE_SECURE = True
+    SESSION_COOKIE_SECURE = env.bool("SESSION_COOKIE_SECURE", default=False)
+    CSRF_COOKIE_SECURE = env.bool("CSRF_COOKIE_SECURE", default=False)
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+
+# Logging
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "formatters": {
+        "verbose": {
+            "format": "[{levelname}] {asctime} {module}: {message}",
+            "style": "{",
+        },
+    },
+    "handlers": {
+        "console": {
+            "class": "logging.StreamHandler",
+            "formatter": "verbose",
+        },
+    },
+    "root": {
+        "handlers": ["console"],
+        "level": "WARNING",
+    },
+    "loggers": {
+        "django": {
+            "handlers": ["console"],
+            "level": env("DJANGO_LOG_LEVEL", default="WARNING"),
+            "propagate": False,
+        },
+        "django.request": {
+            "handlers": ["console"],
+            "level": "ERROR",
+            "propagate": False,
+        },
+    },
+}

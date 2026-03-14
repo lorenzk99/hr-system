@@ -14,15 +14,3 @@ class ProjectConfig(AppConfig):
             path("project/", include("project.urls")),
         )
         super().ready()
-        try:
-            from django.urls import include, path
-
-            from horilla.urls import urlpatterns
-
-            urlpatterns.append(
-                path("project/", include("project.urls")),
-            )
-        except:
-            """
-            Models not ready yet
-            """

@@ -1,23 +1,46 @@
+# =============================================================================
+# Horilla HRMS – Docker Compose (Production)
+# =============================================================================
+# Usage:
+#   docker compose up --build          # first start
+#   docker compose up -d               # detached
+#   docker compose logs -f server      # follow app logs
+#   docker compose exec server bash    # shell into running container
+
 services:
+
+  # ── Application server ──────────────────────────────────────────────────────
   server:
     build:
       context: .
       dockerfile: Dockerfile
     ports:
-      - 8000:8000
+      - "8000:8000"
     restart: unless-stopped
+    env_file:
+      - .env
     environment:
-      DATABASE_URL: "postgres://postgres:postgres@db:5432/horilla"
-    command: sh ./entrypoint.sh
+      # DATABASE_URL is set in .env; override host to match the service name.
+      DATABASE_URL: "postgresql://postgres:postgres@db:5432/horilla"
     volumes:
-      - ./horilla:/app/horilla
-      - ./media:/app/media
+      # Persist user-uploaded media files across container restarts
+      - media:/app/media
+      # Persist collected static files (served by Whitenoise)
+      - staticfiles:/app/staticfiles
     depends_on:
       db:
         condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "python3 -c \"import urllib.request; urllib.request.urlopen('http://localhost:8000/health/')\" || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
 
+  # ── PostgreSQL 16 ────────────────────────────────────────────────────────────
   db:
     image: postgres:16-bullseye
+    restart: unless-stopped
     environment:
       POSTGRES_DB: horilla
       POSTGRES_USER: postgres
@@ -25,15 +48,32 @@ services:
       POSTGRES_INITDB_ARGS: "--auth-host=scram-sha-256"
       PGDATA: /var/lib/postgresql/data/pgdata
     ports:
-      - 5432:5432
-    restart: unless-stopped
+      # Expose only to localhost – remove in hardened production deployments
+      - "127.0.0.1:5432:5432"
     volumes:
       - horilla-data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD", "pg_isready", "-U", "postgres"]
+      test: ["CMD-SHELL", "pg_isready -U postgres -d horilla"]
       interval: 10s
       timeout: 5s
       retries: 5
+      start_period: 10s
+    # PostgreSQL performance tuning (adjust to available RAM)
+    command: >
+      postgres
+        -c max_connections=100
+        -c shared_buffers=256MB
+        -c effective_cache_size=512MB
+        -c work_mem=4MB
+        -c maintenance_work_mem=64MB
+        -c checkpoint_completion_target=0.9
+        -c wal_buffers=16MB
+        -c default_statistics_target=100
 
 volumes:
   horilla-data:
+    driver: local
+  media:
+    driver: local
+  staticfiles:
+    driver: local

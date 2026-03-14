@@ -1,5 +1,63 @@
-.github
+# Version control
+.git/
 .gitignore
+.github/
+
+# Python cache
+**/__pycache__/
+**/*.pyc
+**/*.pyo
+**/*.pyd
+*.egg-info/
+
+# Virtual environments
+horillavenv/
+venv/
+env/
+.venv/
+
+# Environment files (injected at runtime via env_file / env vars)
+.env
+.env.*
+!.env.dist
+
+# Node / frontend build source (compiled assets already in static/)
+node_modules/
+
+# Django collected static – rebuilt inside container via collectstatic
+staticfiles/
+
+# User-uploaded media – mounted as Docker volume, not baked into image
+media/
+
+# Database files
+*.sqlite3
+*.db
+
+# Logs
+*.log
+logs/
+
+# Test & coverage artifacts
+.coverage
+htmlcov/
+.pytest_cache/
+coverage.xml
+
+# OS artefacts
+.DS_Store
+Thumbs.db
+
+# IDE configs
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Compiled locale files – rebuilt inside container via compilemessages
+**/locale/**/*.mo
+
+# Docs (not needed in runtime image)
 *.md
 LICENSE
 docker-compose.yaml
