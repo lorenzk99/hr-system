@@ -116,7 +116,7 @@ class Department(HorillaModel):
         verbose_name_plural = _("Departments")
 
     def clean(self, *args, **kwargs):
-        super().clean(*args, **kwargs)
+        super().clean()
         request = getattr(_thread_locals, "request", None)
         if request and request.POST:
             company = request.POST.getlist("company_id", None)
@@ -133,7 +133,7 @@ class Department(HorillaModel):
 
     def save(self, *args, **kwargs):
         super().save(*args, **kwargs)
-        self.clean(*args, **kwargs)
+        self.clean()
         return self
 
     def __str__(self):
@@ -218,7 +218,7 @@ class WorkType(HorillaModel):
         return str(self.work_type)
 
     def clean(self, *args, **kwargs):
-        super().clean(*args, **kwargs)
+        super().clean()
         request = getattr(_thread_locals, "request", None)
         if request and request.POST:
             company = request.POST.getlist("company_id", None)
@@ -233,7 +233,7 @@ class WorkType(HorillaModel):
 
     def save(self, *args, **kwargs):
         super().save(*args, **kwargs)
-        self.clean(*args, **kwargs)
+        self.clean()
         return self
 
 
@@ -451,7 +451,7 @@ class EmployeeType(HorillaModel):
         return str(self.employee_type)
 
     def clean(self, *args, **kwargs):
-        super().clean(*args, **kwargs)
+        super().clean()
         request = getattr(_thread_locals, "request", None)
         if request and request.POST:
             company = request.POST.getlist("company_id", None)
@@ -470,7 +470,7 @@ class EmployeeType(HorillaModel):
 
     def save(self, *args, **kwargs):
         super().save(*args, **kwargs)
-        self.clean(*args, **kwargs)
+        self.clean()
         return self
 
 
@@ -542,7 +542,7 @@ class EmployeeShift(HorillaModel):
         return str(self.employee_shift)
 
     def clean(self, *args, **kwargs):
-        super().clean(*args, **kwargs)
+        super().clean()
         request = getattr(_thread_locals, "request", None)
         if request and request.POST:
             company = request.POST.getlist("company_id", None)
@@ -561,7 +561,7 @@ class EmployeeShift(HorillaModel):
 
     def save(self, *args, **kwargs):
         super().save(*args, **kwargs)
-        self.clean(*args, **kwargs)
+        self.clean()
         return self
 
 

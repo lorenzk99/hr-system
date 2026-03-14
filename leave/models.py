@@ -897,7 +897,7 @@ class LeaveRequest(HorillaModel):
 
         # Past date restriction
         if (
-            not request.user.is_superuser
+            request and not request.user.is_superuser
             and EmployeePastLeaveRestrict.objects.filter(enabled=True).exists()
         ):
             restrict = EmployeePastLeaveRestrict.objects.first()
@@ -956,8 +956,8 @@ class LeaveRequest(HorillaModel):
         emp_dep = work_info.department_id if work_info else None
         emp_job = work_info.job_position_id if work_info else None
 
-        # Skip further checks for superusers
-        if request.user.is_superuser:
+        # Skip further checks for superusers (or when no request context, e.g. in tests)
+        if not request or request.user.is_superuser:
             return cleaned_data
 
         # Restricted leave checks

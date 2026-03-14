@@ -732,7 +732,7 @@ class AttendanceOverTime(HorillaModel):
         self.hour_account_second = strtime_seconds(self.worked_hours)
         self.hour_pending_second = strtime_seconds(self.pending_hours)
         self.overtime_second = strtime_seconds(self.overtime)
-        month_name = self.month.split("-")[0]
+        month_name = self.month.split("-")[0].lower()
         months = [
             "january",
             "february",

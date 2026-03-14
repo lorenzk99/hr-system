@@ -8,7 +8,7 @@ from ...api_serializers.auth.serializers import GetEmployeeSerializer
 
 class LoginAPIView(APIView):
     def post(self, request):
-        if "username" and "password" in request.data.keys():
+        if "username" in request.data and "password" in request.data:
             username = request.data.get("username")
             password = request.data.get("password")
             user = authenticate(username=username, password=password)
@@ -18,6 +18,7 @@ class LoginAPIView(APIView):
                 face_detection = False
                 face_detection_image = None
                 geo_fencing = False
+                company_id = None
                 try:
                     face_detection = employee.get_company().face_detection.start
                 except:
@@ -46,4 +47,4 @@ class LoginAPIView(APIView):
             else:
                 return Response({"error": "Invalid credentials"}, status=401)
         else:
-            return Response({"error": "Please provide Username and Password"})
+            return Response({"error": "Please provide Username and Password"}, status=401)

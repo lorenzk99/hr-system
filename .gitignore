@@ -130,10 +130,9 @@ dmypy.json
 
 *.pyc
 
-# migration files
-**/migrations/**
-!**/migrations
-!**/migrations/__init__.py
+# migration files: track them (required for reproducible deploys)
+# only exclude compiled/cache files inside migrations
+**/migrations/__pycache__/
 
 # media file
 media/
